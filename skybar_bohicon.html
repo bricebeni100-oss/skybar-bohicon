@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Sky Bar Resto — Bohicon, Bénin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --sky:#0D1B2A;--sky2:#162033;--sky3:#1E2D42;
+    --gold:#C8A96E;--gold2:#E8C98C;--gold-bg:rgba(200,169,110,0.1);
+    --cream:#F5EFE0;--cream2:#EDE3CC;
+    --text:#F5EFE0;--muted:rgba(245,239,224,0.6);--dim:rgba(245,239,224,0.3);
+    --red:#D64E3B;--green:#3B8C5A;
+    --r:10px;
+  }
+  html,body{background:var(--sky);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;max-width:480px;margin:0 auto}
+
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:0.5px solid rgba(200,169,110,0.2);background:var(--sky);position:sticky;top:0;z-index:200}
+  .logo{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);letter-spacing:1px}
+  .logo span{font-size:10px;display:block;color:var(--muted);font-family:'Inter',sans-serif;letter-spacing:2px;text-transform:uppercase;font-weight:400}
+  .nav-tabs{display:flex;gap:3px}
+  .tab{padding:7px 11px;border:none;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;border-radius:20px;transition:all .2s;font-family:'Inter',sans-serif}
+  .tab.active{background:var(--gold-bg);color:var(--gold);border:0.5px solid rgba(200,169,110,0.3)}
+  .tab:hover:not(.active){color:var(--text)}
+
+  .screen{display:none;padding:0 0 100px}
+  .screen.active{display:block}
+
+  .hero{padding:36px 20px 28px;text-align:center;border-bottom:0.5px solid rgba(200,169,110,0.15)}
+  .hero h1{font-family:'Playfair Display',serif;font-size:30px;color:var(--gold);margin-bottom:8px;line-height:1.2}
+  .hero p{color:var(--muted);font-size:14px;max-width:320px;margin:0 auto 22px;line-height:1.6}
+  .cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{padding:11px 18px;border-radius:24px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:7px;border:none;text-decoration:none}
+  .btn-gold{background:var(--gold);color:var(--sky)}
+  .btn-gold:hover{background:var(--gold2)}
+  .btn-outline{background:transparent;color:var(--gold);border:1px solid rgba(200,169,110,0.4)}
+  .btn-outline:hover{background:var(--gold-bg)}
+  .btn-sm{padding:8px 16px;font-size:12px;border-radius:20px}
+  .btn-green{background:var(--green);color:#fff;border-radius:24px;font-size:13px;font-weight:500;cursor:pointer;padding:11px 18px;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:7px;border:none;transition:all .15s;width:100%;justify-content:center}
+  .btn-green:hover{background:#2f7049}
+
+  .info-strip{display:flex;gap:0;border-top:0.5px solid rgba(200,169,110,0.15)}
+  .info-item{flex:1;padding:14px 6px;text-align:center;border-right:0.5px solid rgba(200,169,110,0.12)}
+  .info-item:last-child{border-right:none}
+  .info-item .ti{font-size:18px;color:var(--gold);display:block;margin-bottom:3px}
+  .info-item p{font-size:10px;color:var(--muted);line-height:1.4}
+  .info-item strong{font-size:11px;color:var(--text);display:block}
+
+  .menu-cat{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;border-bottom:0.5px solid rgba(200,169,110,0.12);scrollbar-width:none}
+  .menu-cat::-webkit-scrollbar{display:none}
+  .cat-btn{flex-shrink:0;padding:7px 14px;border-radius:20px;background:transparent;border:0.5px solid rgba(200,169,110,0.25);color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;white-space:nowrap}
+  .cat-btn.active{background:var(--gold-bg);color:var(--gold);border-color:rgba(200,169,110,0.4)}
+  .menu-items{padding:14px 20px;display:grid;gap:10px}
+  .menu-card{background:var(--sky2);border:0.5px solid rgba(200,169,110,0.12);border-radius:var(--r);padding:12px;display:flex;align-items:center;gap:10px;transition:border-color .2s}
+  .menu-card:hover{border-color:rgba(200,169,110,0.3)}
+  .menu-icon{width:44px;height:44px;border-radius:8px;background:var(--gold-bg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .menu-info{flex:1}
+  .menu-info h4{font-size:13px;font-weight:500;margin-bottom:2px;color:var(--text)}
+  .menu-info p{font-size:11px;color:var(--muted);line-height:1.4}
+  .menu-price{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);font-weight:600;white-space:nowrap}
+  .badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;margin-left:5px;vertical-align:middle}
+  .badge-veg{background:rgba(59,140,90,0.2);color:#6fc491}
+  .badge-pop{background:rgba(200,169,110,0.15);color:var(--gold)}
+
+  .res-section{padding:18px 20px;border-bottom:0.5px solid rgba(200,169,110,0.12)}
+  .res-section h3{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .field-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .field-group.single{grid-template-columns:1fr}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11px;color:var(--muted)}
+  .field input,.field select,.field textarea{background:var(--sky3);border:0.5px solid rgba(200,169,110,0.2);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s;width:100%}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(200,169,110,0.5)}
+  .field select option{background:var(--sky2)}
+  .field textarea{resize:vertical;min-height:70px}
+  .guests-selector{display:flex;gap:8px;flex-wrap:wrap}
+  .guest-opt{padding:7px 14px;border-radius:20px;background:var(--sky3);border:0.5px solid rgba(200,169,110,0.2);color:var(--muted);font-size:13px;cursor:pointer;transition:all .2s}
+  .guest-opt.sel{background:var(--gold-bg);color:var(--gold);border-color:rgba(200,169,110,0.4)}
+  .alert{padding:12px 14px;border-radius:8px;font-size:13px;margin-top:12px;line-height:1.5}
+  .alert-success{background:rgba(59,140,90,0.15);border:0.5px solid rgba(59,140,90,0.3);color:#6fc491}
+  .alert-hidden{display:none}
+
+  .event-card{margin:0 20px 12px;background:var(--sky2);border:0.5px solid rgba(200,169,110,0.15);border-radius:var(--r);overflow:hidden}
+  .event-header{padding:14px 16px;border-bottom:0.5px solid rgba(200,169,110,0.12)}
+  .event-date{font-size:10px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+  .event-header h4{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:3px}
+  .event-header p{font-size:12px;color:var(--muted)}
+  .event-body{padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+  .event-tag{padding:3px 10px;border-radius:20px;font-size:11px;background:var(--gold-bg);color:var(--gold);border:0.5px solid rgba(200,169,110,0.3)}
+  .event-time{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+
+  .order-section{padding:16px 20px;border-bottom:0.5px solid rgba(200,169,110,0.12)}
+  .order-section h3{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);margin-bottom:12px}
+  .order-type{display:flex;gap:8px;margin-bottom:14px}
+  .otype{flex:1;padding:12px 6px;text-align:center;border-radius:8px;border:0.5px solid rgba(200,169,110,0.2);cursor:pointer;transition:all .2s;background:var(--sky3)}
+  .otype.active{border-color:rgba(200,169,110,0.5);background:var(--gold-bg)}
+  .otype .ti{font-size:20px;color:var(--gold);display:block;margin-bottom:3px}
+  .otype p{font-size:11px;color:var(--muted)}
+  .otype.active p{color:var(--gold)}
+  .order-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid rgba(200,169,110,0.08)}
+  .order-item:last-child{border-bottom:none}
+  .qty-ctrl{display:flex;align-items:center;gap:10px}
+  .qty-btn{width:26px;height:26px;border-radius:50%;background:var(--sky3);border:0.5px solid rgba(200,169,110,0.25);color:var(--gold);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}
+  .qty-num{font-size:14px;font-weight:500;min-width:16px;text-align:center}
+  .cart-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--sky2);border-top:0.5px solid rgba(200,169,110,0.2);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;z-index:100}
+  .cart-bar.hidden{display:none}
+  .cart-total{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold)}
+  .cart-label{font-size:11px;color:var(--muted)}
+  .section-title{padding:20px 20px 4px;font-family:'Playfair Display',serif;font-size:19px;color:var(--gold)}
+  .section-sub{padding:0 20px 14px;font-size:12px;color:var(--muted)}
+
+  .wa-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(37,211,102,0.12);border:0.5px solid rgba(37,211,102,0.25);border-radius:var(--r);padding:13px;text-decoration:none;color:#4dd87a;font-size:13px;font-weight:500;transition:background .2s}
+  .wa-btn:hover{background:rgba(37,211,102,0.2)}
+
+  .spec-grid{padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .spec-card{background:var(--sky2);border:0.5px solid rgba(200,169,110,0.15);border-radius:var(--r);padding:14px;text-align:center}
+  .spec-card .emoji{font-size:26px;margin-bottom:6px}
+  .spec-card p{font-size:12px;font-weight:500}
+  .spec-card small{font-size:10px;color:var(--muted);margin-top:2px;display:block}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">Le Sky Bar<span>Bohicon · Bénin</span></div>
+  <div class="nav-tabs">
+    <button class="tab active" onclick="goto('home')" title="Accueil"><i class="ti ti-home"></i></button>
+    <button class="tab" onclick="goto('menu')">Menu</button>
+    <button class="tab" onclick="goto('book')">Réserver</button>
+    <button class="tab" onclick="goto('events')">Events</button>
+    <button class="tab" onclick="goto('order')">Commander</button>
+  </div>
+</nav>
+
+<!-- ACCUEIL -->
+<div id="home" class="screen active">
+  <div class="hero">
+    <h1>Bienvenue au<br>Sky Bar Resto</h1>
+    <p>Pizzas, shawarmas, pâtisseries et musique live tous les jeudis — votre escale gourmande à Bohicon.</p>
+    <div class="cta-row">
+      <button class="btn btn-gold" onclick="goto('book')"><i class="ti ti-calendar"></i> Réserver une table</button>
+      <button class="btn btn-outline" onclick="goto('menu')"><i class="ti ti-menu-2"></i> Voir le menu</button>
+    </div>
+  </div>
+  <div class="info-strip">
+    <div class="info-item"><i class="ti ti-clock"></i><strong>8h – 00h</strong><p>Tous les jours</p></div>
+    <div class="info-item"><i class="ti ti-map-pin"></i><strong>RNIE2</strong><p>Bohicon, Zou</p></div>
+    <div class="info-item"><i class="ti ti-music"></i><strong>Live jeudi</strong><p>Dès 22h</p></div>
+    <div class="info-item"><i class="ti ti-motorbike"></i><strong>Livraison</strong><p>Sans contact</p></div>
+  </div>
+
+  <p class="section-title" style="padding-top:22px">Ce soir au Sky Bar</p>
+  <div class="event-card" style="margin-top:0">
+    <div class="event-header">
+      <div class="event-date">Prochain jeudi · 22h00</div>
+      <h4>Soirée Live Music</h4>
+      <p>Ambiance assurée avec groupes locaux et invités</p>
+    </div>
+    <div class="event-body">
+      <span class="event-tag"><i class="ti ti-ticket" style="font-size:11px"></i> Entrée libre</span>
+      <span class="event-time"><i class="ti ti-users" style="font-size:12px"></i> Tous publics</span>
+    </div>
+  </div>
+
+  <p class="section-title">Nos spécialités</p>
+  <div class="spec-grid">
+    <div class="spec-card"><div class="emoji">🍕</div><p>Pizzas maison</p><small>Cuites au feu de bois</small></div>
+    <div class="spec-card"><div class="emoji">🌯</div><p>Shawarmas</p><small>Recette originale</small></div>
+    <div class="spec-card"><div class="emoji">🥐</div><p>Pâtisseries</p><small>Fraîches chaque matin</small></div>
+    <div class="spec-card"><div class="emoji">🍷</div><p>Sélection de vins</p><small>Importés et locaux</small></div>
+  </div>
+
+  <div style="padding:0 20px 20px">
+    <a href="https://wa.me/22900000000?text=Bonjour Sky Bar, je souhaite avoir des informations" class="wa-btn">
+      <i class="ti ti-brand-whatsapp" style="font-size:22px"></i> Nous contacter sur WhatsApp
+    </a>
+  </div>
+  <div style="padding:0 20px 16px">
+    <a href="https://www.facebook.com/leskybar20/" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(24,119,242,0.1);border:0.5px solid rgba(24,119,242,0.25);border-radius:var(--r);padding:13px;text-decoration:none;color:#5b9ef5;font-size:13px;font-weight:500">
+      <i class="ti ti-brand-facebook" style="font-size:22px"></i> Notre page Facebook
+    </a>
+  </div>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+  <p class="section-title">Notre carte</p>
+  <p class="section-sub">Cuisine ouverte · Options végétariennes disponibles</p>
+  <div class="menu-cat">
+    <button class="cat-btn active" onclick="filterMenu('all',this)">Tout</button>
+    <button class="cat-btn" onclick="filterMenu('pizza',this)">🍕 Pizzas</button>
+    <button class="cat-btn" onclick="filterMenu('shawarma',this)">🌯 Shawarmas</button>
+    <button class="cat-btn" onclick="filterMenu('patisserie',this)">🥐 Pâtisseries</button>
+    <button class="cat-btn" onclick="filterMenu('boisson',this)">🍷 Boissons</button>
+    <button class="cat-btn" onclick="filterMenu('veg',this)">🥗 Végétarien</button>
+  </div>
+  <div class="menu-items" id="menu-list">
+    <div class="menu-card" data-cat="pizza">
+      <div class="menu-icon">🍕</div>
+      <div class="menu-info"><h4>Pizza Margherita <span class="badge badge-veg">Végan</span></h4><p>Sauce tomate, mozzarella, basilic frais</p></div>
+      <span class="menu-price">2 500 F</span>
+    </div>
+    <div class="menu-card" data-cat="pizza">
+      <div class="menu-icon">🍕</div>
+      <div class="menu-info"><h4>Pizza Poulet Grillé <span class="badge badge-pop">Populaire</span></h4><p>Poulet mariné, poivrons, oignons caramélisés</p></div>
+      <span class="menu-price">3 200 F</span>
+    </div>
+    <div class="menu-card" data-cat="pizza">
+      <div class="menu-icon">🍕</div>
+      <div class="menu-info"><h4>Pizza Sky Spéciale</h4><p>Jambon, champignons, olives noires, fromage double</p></div>
+      <span class="menu-price">3 800 F</span>
+    </div>
+    <div class="menu-card" data-cat="shawarma">
+      <div class="menu-icon">🌯</div>
+      <div class="menu-info"><h4>Shawarma Bœuf <span class="badge badge-pop">Populaire</span></h4><p>Viande marinée, sauce maison, crudités fraîches</p></div>
+      <span class="menu-price">1 800 F</span>
+    </div>
+    <div class="menu-card" data-cat="shawarma">
+      <div class="menu-icon">🌯</div>
+      <div class="menu-info"><h4>Shawarma Mixte</h4><p>Bœuf + poulet, double sauce, légumes grillés</p></div>
+      <span class="menu-price">2 200 F</span>
+    </div>
+    <div class="menu-card" data-cat="shawarma">
+      <div class="menu-icon">🌯</div>
+      <div class="menu-info"><h4>Shawarma Végétarien <span class="badge badge-veg">Végan</span></h4><p>Légumes grillés, houmous, sauce tahini</p></div>
+      <span class="menu-price">1 500 F</span>
+    </div>
+    <div class="menu-card" data-cat="patisserie">
+      <div class="menu-icon">🥐</div>
+      <div class="menu-info"><h4>Croissant au beurre</h4><p>Feuilletage maison, beurre ivoirien</p></div>
+      <span class="menu-price">600 F</span>
+    </div>
+    <div class="menu-card" data-cat="patisserie">
+      <div class="menu-icon">🍰</div>
+      <div class="menu-info"><h4>Fondant chocolat</h4><p>Cœur coulant, glace vanille</p></div>
+      <span class="menu-price">1 500 F</span>
+    </div>
+    <div class="menu-card" data-cat="patisserie">
+      <div class="menu-icon">🧁</div>
+      <div class="menu-info"><h4>Muffin fruits rouges <span class="badge badge-veg">Végan</span></h4><p>Myrtilles et framboises, sucre de canne</p></div>
+      <span class="menu-price">700 F</span>
+    </div>
+    <div class="menu-card" data-cat="boisson">
+      <div class="menu-icon">🍷</div>
+      <div class="menu-info"><h4>Vin rouge sélection</h4><p>Import, servi à température idéale</p></div>
+      <span class="menu-price">1 200 F</span>
+    </div>
+    <div class="menu-card" data-cat="boisson">
+      <div class="menu-icon">🍺</div>
+      <div class="menu-info"><h4>Bière locale pression</h4><p>Fraîche, servie en chope</p></div>
+      <span class="menu-price">800 F</span>
+    </div>
+    <div class="menu-card" data-cat="boisson">
+      <div class="menu-icon">🥤</div>
+      <div class="menu-info"><h4>Jus naturel maison <span class="badge badge-veg">Végan</span></h4><p>Bissap, gingembre, fruits de saison</p></div>
+      <span class="menu-price">600 F</span>
+    </div>
+    <div class="menu-card" data-cat="veg">
+      <div class="menu-icon">🥗</div>
+      <div class="menu-info"><h4>Salade végane du chef <span class="badge badge-veg">Végan</span></h4><p>Légumes de saison, vinaigrette agrumes</p></div>
+      <span class="menu-price">1 600 F</span>
+    </div>
+  </div>
+</div>
+
+<!-- RÉSERVATION -->
+<div id="book" class="screen">
+  <p class="section-title">Réserver une table</p>
+  <p class="section-sub">Gratuit · Confirmation par WhatsApp</p>
+
+  <div class="res-section">
+    <h3><i class="ti ti-calendar" style="font-size:15px"></i> Votre visite</h3>
+    <div class="field-group">
+      <div class="field"><label>Date</label><input type="date" id="res-date"></div>
+      <div class="field"><label>Heure</label>
+        <select id="res-time">
+          <option>08h00</option><option>09h00</option><option>10h00</option>
+          <option>12h00</option><option>13h00</option><option>14h00</option>
+          <option>19h00</option><option>20h00</option><option>21h00</option><option>22h00</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>Nombre de personnes</label>
+      <div class="guests-selector" id="guests" style="margin-top:5px">
+        <div class="guest-opt sel" onclick="selectGuest(this,'1')">1</div>
+        <div class="guest-opt" onclick="selectGuest(this,'2')">2</div>
+        <div class="guest-opt" onclick="selectGuest(this,'3 – 4')">3 – 4</div>
+        <div class="guest-opt" onclick="selectGuest(this,'5 – 8')">5 – 8</div>
+        <div class="guest-opt" onclick="selectGuest(this,'8+')">8+</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="res-section">
+    <h3><i class="ti ti-user" style="font-size:15px"></i> Vos coordonnées</h3>
+    <div class="field-group">
+      <div class="field"><label>Prénom & Nom</label><input type="text" id="res-name" placeholder="Ex : Kofi Mensah"></div>
+      <div class="field"><label>Téléphone</label><input type="tel" id="res-phone" placeholder="Ex : 97 00 00 00"></div>
+    </div>
+    <div class="field-group single">
+      <div class="field"><label>Message (optionnel)</label><textarea id="res-note" placeholder="Occasion spéciale, allergies, placement préféré…"></textarea></div>
+    </div>
+  </div>
+
+  <div style="padding:0 20px">
+    <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="submitRes()">
+      <i class="ti ti-check"></i> Confirmer la réservation
+    </button>
+    <div id="res-alert" class="alert alert-hidden"></div>
+  </div>
+</div>
+
+<!-- ÉVÉNEMENTS -->
+<div id="events" class="screen">
+  <p class="section-title">Agenda & événements</p>
+  <p class="section-sub">Musique live, soirées thématiques et moments exclusifs</p>
+
+  <div class="event-card">
+    <div class="event-header">
+      <div class="event-date">Chaque jeudi · 22h00</div>
+      <h4>Soirée Live Music</h4>
+      <p>Groupes locaux et invités — ambiance jusqu'à minuit</p>
+    </div>
+    <div class="event-body">
+      <span class="event-tag">Musique live</span>
+      <span class="event-time"><i class="ti ti-ticket" style="font-size:12px"></i> Entrée libre</span>
+    </div>
+  </div>
+
+  <div class="event-card">
+    <div class="event-header">
+      <div class="event-date">Samedi 12 juillet · 19h00</div>
+      <h4>Divine Sound Bénin en concert</h4>
+      <p>Le groupe de Porto-Novo en direct pour une nuit exceptionnelle</p>
+    </div>
+    <div class="event-body">
+      <span class="event-tag">Événement spécial</span>
+      <span class="event-time"><i class="ti ti-users" style="font-size:12px"></i> Ouvert à tous</span>
+    </div>
+  </div>
+
+  <div class="event-card">
+    <div class="event-header">
+      <div class="event-date">Chaque dimanche · 8h – 12h</div>
+      <h4>Brunch dominical</h4>
+      <p>Pâtisseries fraîches, jus naturels et petit-déjeuner en terrasse</p>
+    </div>
+    <div class="event-body">
+      <span class="event-tag">Brunch</span>
+      <span class="event-time"><i class="ti ti-clock" style="font-size:12px"></i> 8h – 12h</span>
+    </div>
+  </div>
+
+  <div style="padding:14px 20px">
+    <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Recevoir les prochains événements par WhatsApp</p>
+    <a href="https://wa.me/22900000000?text=Je veux être informé des événements Sky Bar Bohicon" class="wa-btn">
+      <i class="ti ti-brand-whatsapp" style="font-size:20px"></i> S'abonner aux notifications
+    </a>
+  </div>
+</div>
+
+<!-- COMMANDER -->
+<div id="order" class="screen">
+  <p class="section-title">Commander</p>
+  <p class="section-sub">Livraison ou à emporter — paiement à la réception</p>
+
+  <div class="order-section">
+    <h3>Mode de commande</h3>
+    <div class="order-type">
+      <div class="otype active" onclick="selType(this)"><i class="ti ti-motorbike"></i><p>Livraison</p></div>
+      <div class="otype" onclick="selType(this)"><i class="ti ti-shopping-bag"></i><p>À emporter</p></div>
+      <div class="otype" onclick="selType(this)"><i class="ti ti-armchair"></i><p>Sur place</p></div>
+    </div>
+  </div>
+
+  <div class="order-section">
+    <h3>Votre sélection</h3>
+    <div id="order-list">
+      <div class="order-item">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🍕</span>
+          <div><p style="font-size:13px;font-weight:500">Pizza Margherita</p><p style="font-size:11px;color:var(--muted)">2 500 F</p></div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="qty(this,-1,2500)">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" onclick="qty(this,1,2500)">+</button>
+        </div>
+      </div>
+      <div class="order-item">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🍕</span>
+          <div><p style="font-size:13px;font-weight:500">Pizza Poulet Grillé</p><p style="font-size:11px;color:var(--muted)">3 200 F</p></div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="qty(this,-1,3200)">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" onclick="qty(this,1,3200)">+</button>
+        </div>
+      </div>
+      <div class="order-item">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🌯</span>
+          <div><p style="font-size:13px;font-weight:500">Shawarma Bœuf</p><p style="font-size:11px;color:var(--muted)">1 800 F</p></div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="qty(this,-1,1800)">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" onclick="qty(this,1,1800)">+</button>
+        </div>
+      </div>
+      <div class="order-item">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🌯</span>
+          <div><p style="font-size:13px;font-weight:500">Shawarma Mixte</p><p style="font-size:11px;color:var(--muted)">2 200 F</p></div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="qty(this,-1,2200)">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" onclick="qty(this,1,2200)">+</button>
+        </div>
+      </div>
+      <div class="order-item">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🥐</span>
+          <div><p style="font-size:13px;font-weight:500">Croissant au beurre</p><p style="font-size:11px;color:var(--muted)">600 F</p></div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="qty(this,-1,600)">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" onclick="qty(this,1,600)">+</button>
+        </div>
+      </div>
+      <div class="order-item">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">🥤</span>
+          <div><p style="font-size:13px;font-weight:500">Jus naturel maison</p><p style="font-size:11px;color:var(--muted)">600 F</p></div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="qty(this,-1,600)">−</button>
+          <span class="qty-num">0</span>
+          <button class="qty-btn" onclick="qty(this,1,600)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="order-section">
+    <h3>Coordonnées</h3>
+    <div class="field-group">
+      <div class="field"><label>Nom</label><input type="text" id="ord-name" placeholder="Votre nom"></div>
+      <div class="field"><label>Téléphone</label><input type="tel" id="ord-phone" placeholder="97 00 00 00"></div>
+    </div>
+    <div class="field-group single">
+      <div class="field"><label>Adresse / Quartier</label><input type="text" id="ord-addr" placeholder="Ex : Quartier Agbadjagon, près de…"></div>
+    </div>
+  </div>
+
+  <div style="padding:0 20px 110px">
+    <button class="btn-green" onclick="passOrder()">
+      <i class="ti ti-send"></i> Passer la commande
+    </button>
+    <div id="ord-alert" class="alert alert-hidden" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="cart-bar hidden" id="cart-bar">
+  <div>
+    <div class="cart-label">Total panier</div>
+    <div class="cart-total" id="cart-total">0 F</div>
+  </div>
+  <button class="btn btn-gold btn-sm" onclick="goto('order')">
+    <i class="ti ti-shopping-cart"></i> Commander
+  </button>
+</div>
+
+<script>
+let cartTotal = 0;
+
+function goto(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const map = {home:0, menu:1, book:2, events:3, order:4};
+  if (map[id] !== undefined) document.querySelectorAll('.tab')[map[id]].classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function filterMenu(cat, el) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.menu-card').forEach(c => {
+    const match = cat === 'all' || c.dataset.cat === cat || (cat === 'veg' && c.querySelector('.badge-veg'));
+    c.style.display = match ? 'flex' : 'none';
+  });
+}
+
+function selectGuest(el, val) {
+  document.querySelectorAll('.guest-opt').forEach(g => g.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selType(el) {
+  document.querySelectorAll('.otype').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function qty(btn, delta, price) {
+  const ctrl = btn.parentNode;
+  const num = ctrl.querySelector('.qty-num');
+  let v = parseInt(num.textContent) + delta;
+  if (v < 0) v = 0;
+  num.textContent = v;
+  cartTotal += delta * price;
+  if (cartTotal < 0) cartTotal = 0;
+  const cb = document.getElementById('cart-bar');
+  const ct = document.getElementById('cart-total');
+  if (cartTotal > 0) {
+    cb.classList.remove('hidden');
+    ct.textContent = cartTotal.toLocaleString('fr-FR') + ' F';
+  } else {
+    cb.classList.add('hidden');
+  }
+}
+
+function showAlert(id, success, msg) {
+  const a = document.getElementById(id);
+  a.innerHTML = msg;
+  a.style.background = success ? 'rgba(59,140,90,0.15)' : 'rgba(214,78,59,0.15)';
+  a.style.borderColor = success ? 'rgba(59,140,90,0.3)' : 'rgba(214,78,59,0.3)';
+  a.style.color = success ? '#6fc491' : '#e87a6a';
+  a.style.border = '0.5px solid';
+  a.classList.remove('alert-hidden');
+}
+
+function submitRes() {
+  const n = document.getElementById('res-name').value.trim();
+  const p = document.getElementById('res-phone').value.trim();
+  const d = document.getElementById('res-date').value;
+  if (!n || !p || !d) {
+    showAlert('res-alert', false, 'Merci de remplir votre nom, téléphone et la date souhaitée.');
+    return;
+  }
+  showAlert('res-alert', true, '<strong>Réservation reçue !</strong> Vous recevrez une confirmation par WhatsApp dans quelques instants. À très bientôt au Sky Bar 🎉');
+}
+
+function passOrder() {
+  if (cartTotal === 0) {
+    showAlert('ord-alert', false, 'Ajoutez au moins un article à votre commande.');
+    return;
+  }
+  showAlert('ord-alert', true, '<strong>Commande envoyée !</strong> Notre équipe vous contacte pour confirmer la livraison. Merci de votre confiance !');
+}
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('res-date').min = today;
+document.getElementById('res-date').value = today;
+</script>
+</body>
+</html>
